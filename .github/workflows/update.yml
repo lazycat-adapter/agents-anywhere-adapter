@@ -48,12 +48,4 @@ jobs:
       dry-run: ${{ github.event_name == 'push' || (github.event_name == 'schedule' && vars.LAZYCAT_AUTO_PUBLISH != 'true') || (github.event_name == 'workflow_dispatch' && inputs.dry-run) }}
       retry-rejected: ${{ github.event_name == 'workflow_dispatch' && inputs.retry-rejected || false }}
       force-rebuild: ${{ github.event_name == 'workflow_dispatch' && inputs.force-rebuild || false }}
-    secrets:
-      LZC_API_TOKEN: ${{ secrets.LZC_API_TOKEN }}
-      SOURCE_SSH_KEY: ${{ secrets.SOURCE_SSH_KEY }}
-      SOURCE_KNOWN_HOSTS: ${{ secrets.SOURCE_KNOWN_HOSTS }}
-      SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
-      SOURCE_USERNAME: ${{ secrets.SOURCE_USERNAME }}
-      REGISTRY: ${{ secrets.REGISTRY }}
-      REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
-      REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+    secrets: inherit
