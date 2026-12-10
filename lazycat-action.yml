@@ -35,8 +35,21 @@ state:
     file: .lazycat-action.lock.yml
 stores:
     official:
+        application:
+            brief: 跨设备的开源 AI Agent 工作台
+            description: 连接运行 Codex、Claude Code 或 DeepSeek Harness 的工作设备，在桌面、手机和 Web 端管理会话与工作区，并支持自托管。
+            keywords: AI Agent,Codex,Claude Code,DeepSeek Harness,会话管理,自托管
+            language: zh
+            name: Agents Anywhere
+            screenshot_pc_files:
+                - screenshots/pc-1.png
+                - screenshots/pc-2.png
+            source: https://github.com/anywhere-labs/Agents-Anywhere
+            source_author: anywhere-labs
+            support_mobile: false
+            support_pc: true
         continue_if_newer_version: true
-        create_if_missing: false
+        create_if_missing: true
         enabled: true
         skip_if_version_exists: true
 update:
