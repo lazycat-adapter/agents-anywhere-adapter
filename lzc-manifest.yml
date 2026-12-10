@@ -1,0 +1,163 @@
+application:
+    background_task: true
+    health_check:
+        start_period: 120s
+        test_url: http://web:8000/api/v2/health
+    injects:
+        - auth_required: true
+          do:
+            - src: file:///lzcapp/pkg/content/lazycat-injects/setup-token-read.js
+          id: aa-setup-token-read
+          "on": request
+          when:
+            - /api/v2/auth/config
+        - auth_required: true
+          do:
+            - src: file:///lzcapp/pkg/content/lazycat-injects/setup-token-commit.js
+          id: aa-setup-token-commit
+          "on": response
+          when:
+            - /api/v2/auth/config
+        - auth_required: true
+          do:
+            - src: file:///lzcapp/pkg/content/lazycat-injects/auth-request.js
+          id: aa-auth-request
+          "on": request
+          when:
+            - /api/v2/auth/login
+            - /api/v2/auth/register
+            - /api/v2/auth/change-password
+            - /api/v2/auth/logout
+        - auth_required: true
+          do:
+            - src: file:///lzcapp/pkg/content/lazycat-injects/auth-response.js
+          id: aa-auth-response
+          "on": response
+          when:
+            - /api/v2/auth/login
+            - /api/v2/auth/register
+            - /api/v2/auth/change-password
+        - auth_required: true
+          do:
+            - src: file:///lzcapp/pkg/content/lazycat-injects/auth-browser.js
+          id: aa-auth-browser
+          "on": browser
+          unless:
+            - /api/*
+            - /_next/*
+            - /assets/*
+            - /brand/*
+            - /_lzc/*
+            - /__lazycat_file_bridge/*
+          when:
+            - /*
+        - auth_required: true
+          do:
+            - params:
+                appDomain: '{{ .S.AppDomain }}'
+                boxDomain: '{{ .S.BoxDomain }}'
+              src: file:///lzcapp/pkg/content/lazycat-injects/file-bridge.js
+          id: lazycat-file-bridge
+          "on": request
+          when:
+            - /__lazycat_file_bridge/*
+        - auth_required: true
+          do:
+            - params:
+                diskRoot: /_lzc/files/home
+                fallbackMime: application/octet-stream
+                fileBridgeRoot: /__lazycat_file_bridge
+                hooks:
+                    downloadAnchor: true
+                    fileInput: true
+                    fileSystemAccess: true
+                locale: auto
+              src: file:///lzcapp/pkg/content/lazycat-injects/lzc-file-chooser-inject.js
+          id: open-save-chooser
+          "on": browser
+          unless:
+            - /api/*
+            - /_next/*
+            - /assets/*
+            - /brand/*
+            - /_lzc/*
+            - /__lazycat_file_bridge/*
+          when:
+            - /*
+    multi_instance: false
+    public_path:
+        - /api/v2
+    routes:
+        - /=http://web:8000
+    subdomain: agents-anywhere
+services:
+    postgres:
+        binds:
+            - /lzcapp/var/postgres:/var/lib/postgresql/data
+        environment:
+            - POSTGRES_USER=agents_anywhere
+            - POSTGRES_DB=agents_anywhere
+            - POSTGRES_PASSWORD={{ stable_secret "agents_anywhere_pg" | sha256sum }}
+        healthcheck:
+            interval: 10s
+            retries: 10
+            start_period: 30s
+            test:
+                - CMD
+                - pg_isready
+                - -h
+                - 127.0.0.1
+                - -U
+                - agents_anywhere
+                - -d
+                - agents_anywhere
+            timeout: 5s
+        image: registry.lazycat.cloud/peter/library/postgres:c2f5234bc5675205
+    redis:
+        binds:
+            - /lzcapp/var/redis:/data
+        command: /bin/sh -c 'exec redis-server --save "" --appendonly yes --appendfsync everysec --maxmemory 256mb --maxmemory-policy noeviction --requirepass "$REDIS_PASSWORD"'
+        environment:
+            - REDIS_PASSWORD={{ stable_secret "agents_anywhere_redis" | sha256sum }}
+        healthcheck:
+            interval: 10s
+            retries: 6
+            start_period: 15s
+            test:
+                - CMD-SHELL
+                - REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli ping | grep -q PONG
+            timeout: 5s
+        image: registry.lazycat.cloud/peter/library/redis:e9288a1a402d65aa
+    web:
+        binds:
+            - /lzcapp/var/files:/data
+        depends_on:
+            - postgres
+            - redis
+        environment:
+            - AGENT_SERVER_HOST=0.0.0.0
+            - AGENT_SERVER_PORT=8000
+            - AGENT_SERVER_DB_URL=postgresql+asyncpg://agents_anywhere:{{ stable_secret "agents_anywhere_pg" | sha256sum }}@postgres:5432/agents_anywhere
+            - AGENT_SERVER_REDIS_URL=redis://:{{ stable_secret "agents_anywhere_redis" | sha256sum }}@redis:6379/0
+            - AGENT_SERVER_SECRET={{ stable_secret "agents_anywhere_jwt" | sha256sum }}
+            - AGENT_SERVER_FILES_BACKEND=local
+            - AGENT_SERVER_FILES_LOCAL_ROOT=/data/agent-server.files
+            - AGENT_SERVER_PUBLIC_ORIGIN=https://{{ .S.AppDomain }}
+            - AGENT_SERVER_CORS_ORIGINS=https://{{ .S.AppDomain }}
+            - AGENT_SERVER_SETUP_TOKEN_TTL=86400
+        healthcheck:
+            interval: 15s
+            retries: 5
+            start_period: 120s
+            test:
+                - CMD
+                - /opt/venv/bin/python
+                - -c
+                - import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/api/v2/health", timeout=3)
+            timeout: 5s
+        image: embed:web@sha256:5365ecbe8c89881d1d6d1e44a0c2badbb8074c627ac9c0238f4a817e478a21e2
+usage: |
+    首次打开请创建管理员账号（微服管理员会自动填入 Setup Token，不自动提交；也可查看容器日志 `setup-token:`）。
+    登录或修改密码后，微服会按当前微服用户安全保存凭据以支持下次免密登录。
+    外部桌面客户端、手机客户端及 Connector CLI 可直连 https://{{ .S.AppDomain }} 的 `/api/v2/` 接口。
+    数据持久化保存在 /lzcapp/var/postgres、/lzcapp/var/redis 与 /lzcapp/var/files。
