@@ -6,7 +6,7 @@ build:
             if [ -f image/Dockerfile ]; then dockerfile="image/Dockerfile"; fi
             docker buildx build --platform "$LAZYCAT_TARGET_PLATFORM" --provenance=false --sbom=false --label "org.opencontainers.image.revision=${LAZYCAT_SOURCE_REVISION}" --tag "$LAZYCAT_OUTPUT_IMAGE" --push -f "$dockerfile" "$LAZYCAT_SOURCE_DIR"
         mode: command
-        output_image: ttl.sh/cloner-lazycat-cloud-app-agents-anywhere:{version}-{fingerprint}:24h
+        output_image: ttl.sh/cloner-lazycat-cloud-app-agents-anywhere-{version}-{fingerprint}:24h
     run_buildscript: false
     toolchains:
         - kind: docker
