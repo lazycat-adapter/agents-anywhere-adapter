@@ -16,6 +16,8 @@ class ClonerWorkflowTest(unittest.TestCase):
         steps = workflow['jobs']['build']['steps']
         candidate = next(step for step in steps if step.get('id') == 'candidate')
         self.assertEqual(candidate['with']['operation'], 'check')
+        self.assertEqual(candidate['env']['LZC_API_HOST'], '${{ secrets.LZC_API_HOST }}')
+        self.assertEqual(candidate['env']['LZC_API_TOKEN'], '${{ secrets.LZC_API_TOKEN }}')
         self.assertTrue(candidate['with']['force-rebuild'])
         self.assertEqual(workflow['permissions']['contents'], 'read')
         self.assertFalse(any('publish-official' in str(step) for step in steps))
