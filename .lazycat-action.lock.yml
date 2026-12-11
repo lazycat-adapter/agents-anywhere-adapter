@@ -6,7 +6,7 @@ source:
     revision: aa12e7a2c181df29c0cf0a88959dccbefef45a92
     tag: v2.2.0
 fingerprint: sha256:2174dc5baf317c3759c48073413e74da24bd5629e940a47749609d26457d5c51
-status: packaged
+status: submitted
 images:
     - id: web
       source_ref: ttl.sh/cloner-lazycat-cloud-app-agents-anywhere-2.2.1-2174dc5baf31:24h@sha256:d2268bfdf4031527d7b7fae64a030aa3de6d1f3daa3945bfb9ff68e0e86fda78
@@ -20,3 +20,18 @@ application:
         Upstream 2.2.1
         - docs(release): 2.2.0 发布准备：CHANGELOG 定稿、发布说明补到 v2_55 (#651)
 packaged_at: 2026-12-11T03:44:31.393128353Z
+reviews:
+    - id: 25200
+      source:
+        kind: git
+        version: 2.2.0
+        ref: refs/tags/v2.2.0
+        revision: aa12e7a2c181df29c0cf0a88959dccbefef45a92
+        tag: v2.2.0
+      fingerprint: sha256:2174dc5baf317c3759c48073413e74da24bd5629e940a47749609d26457d5c51
+      application_version: 2.2.1
+      lpk_sha256: 85317234c3e6379544ab61baf1dd9bcb75f41bd2651582c5fdd66c1371585a46
+      status: waiting
+      created_at: 2026-12-11T03:44:59.302Z
+      submitted_at: 2026-12-11T03:44:59.434742422Z
+      checked_at: 2026-12-11T03:44:59.434743045Z
