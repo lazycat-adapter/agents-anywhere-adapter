@@ -21,4 +21,4 @@ unsupported_platforms:
   - ios
   - android
   - tvos
-version: 2.2.1
+version: 2.2.2

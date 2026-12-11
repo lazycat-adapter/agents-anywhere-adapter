@@ -1,0 +1,22 @@
+version: 2
+source:
+    kind: git
+    version: 2.2.0
+    ref: refs/tags/v2.2.0
+    revision: aa12e7a2c181df29c0cf0a88959dccbefef45a92
+    tag: v2.2.0
+fingerprint: sha256:4f6b55e1e8338a5cdfddb57e468495c68d7cd4284c9f3145eca18ab364c83e84
+status: packaged
+images:
+    - id: web
+      source_ref: ghcr.io/lazycat-adapter/agents-anywhere-adapter:2.2.2-4f6b55e1e833@sha256:edacafd94b16e13121bcdc6a5444cd2f429f16f611177cf0b8658f377aa25577
+      source_digest: sha256:edacafd94b16e13121bcdc6a5444cd2f429f16f611177cf0b8658f377aa25577
+      runtime_ref: registry.lazycat.cloud/peter/lazycat-adapter/agents-anywhere-adapter:e46d50c882195342
+application:
+    package: cloud.lazycat.app.agentsanywhere
+    version: 2.2.2
+    lpk_sha256: b5e6e8f16aa04b91bf7fb90fc4d46b615ac8983632ea00d03652c5a3bd1130bb
+    changelog: |-
+        Upstream 2.2.2
+        - docs(release): 2.2.0 发布准备：CHANGELOG 定稿、发布说明补到 v2_55 (#651)
+packaged_at: 2026-12-11T07:02:05.234118593Z
