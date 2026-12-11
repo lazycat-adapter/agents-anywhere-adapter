@@ -1,6 +1,6 @@
 # Agents Anywhere 懒猫适配器
 
-上游：[anywhere-labs/Agents-Anywhere](https://github.com/anywhere-labs/Agents-Anywhere)。应用包名为 `lazycat.cloud.app.agents-anywhere`。
+上游：[anywhere-labs/Agents-Anywhere](https://github.com/anywhere-labs/Agents-Anywhere)。应用包名为 `cloud.lazycat.app.agentsanywhere`，采用反向域名格式，应用标识不含中横线。
 
 本适配器由 Cloner 生成，跟踪上游 **2.x 正式标签**。应用版本可能因适配修订高于上游版本；准确的上游提交、转存镜像与 LPK SHA-256 记录在 `.lazycat-action.lock.yml`。
 
@@ -21,14 +21,16 @@ lzc-cli project build -f lzc-build.yml
 
 ## 运行与升级验收
 
-`web` 服务提供页面与 API，依赖 PostgreSQL、Redis；入口为 `agents-anywhere` 子域名。持久化目录分别为 `/lzcapp/var/postgres`、`/lzcapp/var/redis`、`/lzcapp/var/files`。升级采用原位安装，并核对原有用户和文件仍然存在。
+`web` 服务提供页面与 API，依赖 PostgreSQL、Redis；入口为 `agentsanywhere` 子域名。持久化目录分别为 `/lzcapp/var/postgres`、`/lzcapp/var/redis`、`/lzcapp/var/files`。同包名升级采用原位安装，并核对原有用户和文件仍然存在。
+
+旧包的发布锁保存在 `history/`。新包拥有独立的商店记录、运行实例与发布锁；仓库中的版本基线继续递增，避免与旧的 GitHub Release 标签冲突。`icon.png` 是 512×512 PNG，由 `lzc-build.yml` 的 `icon` 字段携带进 LPK。PC 截图包括完整加载的工作台和用户提供的设备页。
 
 网页由懒猫登录保护；`/api/v2` 支持外部客户端与 Connector 直连，业务认证仍由上游负责。首次初始化只向微服管理员填充 Setup Token；三阶段登录注入按微服用户保存凭据，改密页不会自动提交。
 
 在 peterlc **staging** 测试机安装候选 LPK 后执行：
 
 ```sh
-python3 scripts/smoke.py --origin https://agents-anywhere.peterlc.heiyu.space
+python3 scripts/smoke.py --origin https://agentsanywhere.peterlc.heiyu.space
 ```
 
 该检查验证健康、数据库、Redis、实时协调与认证配置；登录、初始化及免密重登需要额外执行 Cloner 的应用专属功能验收。保存候选包 SHA-256 和验收记录，区分最初的 Cloner 包与 Actions 后续构建的包。

@@ -89,7 +89,7 @@ application:
     - /api/v2
   routes:
     - /=http://web:8000
-  subdomain: agents-anywhere
+  subdomain: agentsanywhere
 services:
   postgres:
     binds:

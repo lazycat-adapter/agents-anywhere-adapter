@@ -27,7 +27,7 @@ class AdapterTest(unittest.TestCase):
         manifest = document("lzc-manifest.yml")
         for service in ("web", "postgres", "redis"):
             self.assertTrue(manifest["services"][service]["image"].startswith("registry.lazycat.cloud/"))
-        self.assertEqual(document("package.yml")["package"], "lazycat.cloud.app.agents-anywhere")
+        self.assertEqual(document("package.yml")["package"], "cloud.lazycat.app.agentsanywhere")
 
     def test_tracks_supported_stable_major_and_valid_temporary_image(self):
         action = document("lazycat-action.yml")

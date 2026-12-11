@@ -46,3 +46,11 @@ Cloner 流程为 `generate → test → repository`，随后由适配器接入�
 共享执行器修复已发布为 [v1.11.2](https://github.com/lazycat-adapter/lazycat-action/releases/tag/v1.11.2)，提交为 `741dd0b7624821c28463e62f69229ac55cbc22ee`。[CI](https://github.com/lazycat-adapter/lazycat-action/actions/runs/48706863228) 与 [发布工作流](https://github.com/lazycat-adapter/lazycat-action/actions/runs/48706909053) 均通过。其共享工作流内的构建、送审与 Release 工具引用均已更新为 `v1.11.2`；远端 `v1`、`v1.11.2` 与 `main` 已核实均指向该提交。本适配器继续使用共享工作流 `@v1`；当前 packaged 锁文件可用于后续恢复发布。
 
 远端发布包 SHA-256 为 `4af2a6c124d478235a213efa17fa02d9a06726f713e717ef5307e3d2311dfb03`，与本次本地候选包分别记录；`.lazycat-action.lock.yml` 保留远端的 packaged 状态。
+
+## 后续运行与命名、素材更新
+
+- 手动运行 `48707466626` 的构建和商店提审成功，旧包审核单为 25200、状态待审核。该次重建仍使用应用版本 2.2.1，但 LPK 摘要变为 `85317234c3e6379544ab61baf1dd9bcb75f41bd2651582c5fdd66c1371585a46`，与既有 v2.2.1 下载包不同，GitHub 发布器因此拒绝移动旧标签。
+- 共享执行器 v1.11.3 修复重新构建 packaged 源码时的版本分配：先分配新 patch，再准备镜像与 LPK。直接使用 `publish-official` 重试同一份已打包文件时仍保留原版本和摘要。
+- 按用户要求，当前包名统一为 `cloud.lazycat.app.agentsanywhere`，应用标识去除中横线；子域名为 `agentsanywhere`。旧包真实发布锁已移至 `history/lazycat.cloud.app.agents-anywhere.lock.yml`，新包首次运行生成独立发布锁，旧审核单不归入新包。
+- `icon.png` 使用上游终端标记制作深色底 512×512 PNG，已实际打包检查，LPK 中图标字节与源文件一致。
+- `screenshots/pc-1.png` 为完整加载的工作台截图；`screenshots/pc-2.png` 为用户提供的设备页截图，文件与 `/home/peter/下载/agents_pc_1.png` 一致。

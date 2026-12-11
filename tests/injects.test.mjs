@@ -15,7 +15,7 @@ function createHarness() {
     safe_uid = 'uid-admin-1',
     method = 'GET',
     reqPath = '/',
-    host = 'agents-anywhere.peterlc.heiyu.space',
+    host = 'agentsanywhere.peterlc.heiyu.space',
     headers = {},
     body = undefined,
     status = 200,
@@ -101,7 +101,7 @@ test('3-stage auth request/response only persists on 200, supports auto-login, l
   const reqScript = readScript('auth-request.js');
   const resScript = readScript('auth-response.js');
   const originHeaders = {
-    Origin: 'https://agents-anywhere.peterlc.heiyu.space',
+    Origin: 'https://agentsanywhere.peterlc.heiyu.space',
     'Sec-Fetch-Site': 'same-origin',
     'X-LazyCat-AA-Login': 'remember',
   };
@@ -211,7 +211,7 @@ test('auth-browser fills current password on settings without auto-submit (autoS
   const sandbox = {
     ctx: {
       safe_uid: 'uid-admin-1',
-      request: { host: 'agents-anywhere.peterlc.heiyu.space' },
+      request: { host: 'agentsanywhere.peterlc.heiyu.space' },
       persist: {
         get: async k => (k === 'agents_anywhere.native-login.v1' ? { uid: 'uid-admin-1', password: 'saved-current-pwd' } : null),
       },
@@ -220,7 +220,7 @@ test('auth-browser fills current password on settings without auto-submit (autoS
     Event: class { constructor(type) { this.type = type; } },
     HTMLInputElement: { prototype: Object.getOwnPropertyDescriptor(currentInput, 'value') ? { value: '' } : {} },
     MutationObserver: class { observe() {} disconnect() {} },
-    location: { host: 'agents-anywhere.peterlc.heiyu.space', hash: '#/settings', reload() {} },
+    location: { host: 'agentsanywhere.peterlc.heiyu.space', hash: '#/settings', reload() {} },
     document: {
       documentElement: {},
       querySelector: sel => (sel === 'form input[type="password"][autocomplete="current-password"]' ? currentInput : null),

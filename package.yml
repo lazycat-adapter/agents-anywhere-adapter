@@ -11,7 +11,7 @@ locales:
     name: Agents Anywhere
 min_os_version: 1.5.0
 name: Agents Anywhere
-package: lazycat.cloud.app.agents-anywhere
+package: cloud.lazycat.app.agentsanywhere
 permissions:
   optional:
     - document.write
