@@ -1,15 +1,3 @@
-buildscript: |
-    set -eu
-    mkdir -p .cloner-runtime/image
-    tar -xzf runtime-source.tar.gz -C .cloner-runtime
-    bash .cloner-runtime/build.sh cloner-source:5365ecbe8c89881d1d6d1e44
-    printf 'FROM cloner-source:5365ecbe8c89881d1d6d1e44
-    ' > .cloner-runtime/image/Dockerfile
 contentdir: ./content
 icon: ./icon.png
-images:
-    web:
-        builder: local
-        context: ./.cloner-runtime/image
-        dockerfile: ./.cloner-runtime/image/Dockerfile
 manifest: ./lzc-manifest.yml

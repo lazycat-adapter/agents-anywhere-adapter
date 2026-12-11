@@ -20,7 +20,7 @@ images:
       service: web
       target: service
 project:
-    build_config: cloner-metadata.yml
+    build_config: lzc-build.yml
     output: dist/lazycat.cloud.app.agents-anywhere.lpk
     package_file: package.yml
     root: .
@@ -29,7 +29,8 @@ source:
     kind: git
     select:
         strategy: semver-tag
-        tag_regex: ^v?[0-9]+[.][0-9]+[.][0-9]+$
+        # This recipe and its database migrations are verified for upstream 2.x.
+        tag_regex: ^v2[.][0-9]+[.][0-9]+$
     url: https://github.com/anywhere-labs/Agents-Anywhere
 state:
     file: .lazycat-action.lock.yml

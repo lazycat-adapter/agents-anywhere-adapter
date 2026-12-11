@@ -37,8 +37,25 @@ concurrency:
   group: lazycat-adapter-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m pip install -r tests/requirements.txt
+      - name: Verify source build, persistence and login integration
+        run: |
+          python3 -B -m unittest discover -s tests -p 'test_*.py'
+          node --test tests/*.test.mjs
   update:
-    # Add application-specific prerequisite tests or build.prepare verification.
+    needs: verify
     uses: lazycat-adapter/lazycat-action/.github/workflows/lazycat.yml@v1
     with:
       config: lazycat-action.yml

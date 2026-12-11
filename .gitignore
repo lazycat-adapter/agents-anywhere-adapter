@@ -1,3 +1,5 @@
 *.lpk
 dist/
 .cloner-runtime/
+.lazycat-action/
+__pycache__/

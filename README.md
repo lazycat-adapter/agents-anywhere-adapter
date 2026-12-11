@@ -1,13 +1,36 @@
-# Agents Anywhere
+# Agents Anywhere 懒猫适配器
 
-跨设备的开源 AI Agent 工作台
+上游：[anywhere-labs/Agents-Anywhere](https://github.com/anywhere-labs/Agents-Anywhere)。应用包名为 `lazycat.cloud.app.agents-anywhere`。
 
-上游 https://github.com/anywhere-labs/Agents-Anywhere
+本适配器由 Cloner 生成，跟踪上游 **2.x 正式标签**。应用版本可能因适配修订高于上游版本；准确的上游提交、转存镜像与 LPK SHA-256 记录在 `.lazycat-action.lock.yml`。
 
-提交 aa12e7a2c181df29c0cf0a88959dccbefef45a92
+## 构建与打包
 
-镜像 embed:web@sha256:5365ecbe8c89881d1d6d1e44a0c2badbb8074c627ac9c0238f4a817e478a21e2
+上游没有官方预构建镜像。GitHub Actions 先执行适配器校验，再由共享 `lazycat-action` 检出选定的上游提交，以 `image/Dockerfile` 和完整上游目录构建镜像。镜像临时推送到 `ttl.sh`，随后转存到懒猫永久仓库，写入 Manifest 后构建 LPK。
 
-发布策略：接入 `lazycat-action` 自动检查上游更新、构建 `.lpk` 并按配置提交商店审核（`.github/workflows/update.yml`）。
+本地打包使用 Manifest 已记录的永久镜像，与 Actions 共用 `lzc-build.yml`：
 
-本地构建命令为 `lzc-cli project build`。
+```sh
+python3 -m pip install -r tests/requirements.txt
+python3 -B -m unittest discover -s tests -p 'test_*.py'
+node --test tests/*.test.mjs
+lzc-cli project build -f lzc-build.yml
+```
+
+本地打包不需要重建源码镜像。要更新程序，请通过工作流选择上游版本；适配配方变更需要手动选择 `force-rebuild`。`dry-run` 默认开启；定时送审受 `LAZYCAT_AUTO_PUBLISH` 控制。
+
+## 运行与升级验收
+
+`web` 服务提供页面与 API，依赖 PostgreSQL、Redis；入口为 `agents-anywhere` 子域名。持久化目录分别为 `/lzcapp/var/postgres`、`/lzcapp/var/redis`、`/lzcapp/var/files`。升级采用原位安装，并核对原有用户和文件仍然存在。
+
+网页由懒猫登录保护；`/api/v2` 支持外部客户端与 Connector 直连，业务认证仍由上游负责。首次初始化只向微服管理员填充 Setup Token；三阶段登录注入按微服用户保存凭据，改密页不会自动提交。
+
+在 peterlc **staging** 测试机安装候选 LPK 后执行：
+
+```sh
+python3 scripts/smoke.py --origin https://agents-anywhere.peterlc.heiyu.space
+```
+
+该检查验证健康、数据库、Redis、实时协调与认证配置；登录、初始化及免密重登需要额外执行 Cloner 的应用专属功能验收。保存候选包 SHA-256 和验收记录，区分最初的 Cloner 包与 Actions 后续构建的包。
+
+`tests/staging-browser.cjs` 可在具备 Playwright / Chromium 的验收环境运行，通过 `AA_TEST_ORIGIN`、`AA_TEST_EMAIL`、`AA_TEST_PASSWORD` 提供测试入口和专用测试账号。它检查真实页面登录、刷新后的会话保留并截图；网关初始化权限、凭据保存与改密行为由注入回归测试覆盖。
