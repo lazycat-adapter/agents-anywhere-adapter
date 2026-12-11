@@ -3,22 +3,22 @@ description: 跨设备的开源 AI Agent 工作台
 homepage: https://github.com/anywhere-labs/Agents-Anywhere
 license: Apache-2.0
 locales:
-    en-US:
-        description: Open-source, cross-device workspace for managing AI agents.
-        name: Agents Anywhere
-    zh-CN:
-        description: 跨设备的开源 AI Agent 工作台
-        name: Agents Anywhere
+  en-US:
+    description: Open-source, cross-device workspace for managing AI agents.
+    name: Agents Anywhere
+  zh-CN:
+    description: 跨设备的开源 AI Agent 工作台
+    name: Agents Anywhere
 min_os_version: 1.5.0
 name: Agents Anywhere
 package: lazycat.cloud.app.agents-anywhere
 permissions:
-    optional:
-        - document.write
-    required:
-        - net.internet
+  optional:
+    - document.write
+  required:
+    - net.internet
 unsupported_platforms:
-    - ios
-    - android
-    - tvos
-version: 2.2.0
+  - ios
+  - android
+  - tvos
+version: 2.2.1

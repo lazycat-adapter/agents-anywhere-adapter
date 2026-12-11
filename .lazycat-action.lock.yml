@@ -1,0 +1,22 @@
+version: 2
+source:
+    kind: git
+    version: 2.2.0
+    ref: refs/tags/v2.2.0
+    revision: aa12e7a2c181df29c0cf0a88959dccbefef45a92
+    tag: v2.2.0
+fingerprint: sha256:2174dc5baf317c3759c48073413e74da24bd5629e940a47749609d26457d5c51
+status: packaged
+images:
+    - id: web
+      source_ref: ttl.sh/cloner-lazycat-cloud-app-agents-anywhere-2.2.1-2174dc5baf31:24h@sha256:9838540caa48eebf99b44e33f42f1566d5b8b96ba4772e10bafd3c998e6c9c6f
+      source_digest: sha256:9838540caa48eebf99b44e33f42f1566d5b8b96ba4772e10bafd3c998e6c9c6f
+      runtime_ref: registry.lazycat.cloud/peter/cloner-lazycat-cloud-app-agents-anywhere-2.2.1-2174dc5baf31:8dab611aef13100d
+application:
+    package: lazycat.cloud.app.agents-anywhere
+    version: 2.2.1
+    lpk_sha256: 4af2a6c124d478235a213efa17fa02d9a06726f713e717ef5307e3d2311dfb03
+    changelog: |-
+        Upstream 2.2.1
+        - docs(release): 2.2.0 发布准备：CHANGELOG 定稿、发布说明补到 v2_55 (#651)
+packaged_at: 2026-12-11T02:51:57.292403901Z
