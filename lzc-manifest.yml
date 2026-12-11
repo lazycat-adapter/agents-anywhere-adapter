@@ -155,8 +155,8 @@ services:
         - -c
         - import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/api/v2/health", timeout=3)
       timeout: 5s
-    # upstream: ttl.sh/cloner-lazycat-cloud-app-agents-anywhere-2.2.1-2174dc5baf31:24h@sha256:9838540caa48eebf99b44e33f42f1566d5b8b96ba4772e10bafd3c998e6c9c6f
-    image: registry.lazycat.cloud/peter/cloner-lazycat-cloud-app-agents-anywhere-2.2.1-2174dc5baf31:8dab611aef13100d
+    # upstream: ttl.sh/cloner-lazycat-cloud-app-agents-anywhere-2.2.1-2174dc5baf31:24h@sha256:d2268bfdf4031527d7b7fae64a030aa3de6d1f3daa3945bfb9ff68e0e86fda78
+    image: registry.lazycat.cloud/peter/cloner-lazycat-cloud-app-agents-anywhere-2.2.1-2174dc5baf31:c0cc36e202cb9da6
 usage: |
   首次打开请创建管理员账号（微服管理员会自动填入 Setup Token，不自动提交；也可查看容器日志 `setup-token:`）。
   登录或修改密码后，微服会按当前微服用户安全保存凭据以支持下次免密登录。
