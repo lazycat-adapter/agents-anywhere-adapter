@@ -47,8 +47,11 @@ class AdapterTest(unittest.TestCase):
             binary = temp / "bin"
             binary.mkdir()
             docker = binary / "docker"
-            docker.write_text("#!/usr/bin/env python3\nimport json,os,sys\nfrom pathlib import Path\nPath(os.environ['CAPTURE']).write_text(json.dumps(sys.argv[1:]))\n")
+            docker.write_text("#!/usr/bin/env python3\nimport json,os,sys\nfrom pathlib import Path\nargs=sys.argv[1:]\nPath(os.environ['CAPTURE']).write_text(json.dumps(args))\nPath(args[args.index('--output')+1].split('dest=',1)[1]).write_bytes(b'image archive')\n")
             docker.chmod(0o755)
+            crane = binary / "crane"
+            crane.write_text("#!/usr/bin/env python3\nimport sys\nfrom pathlib import Path\nassert sys.argv[1] == 'push'\nassert Path(sys.argv[2]).read_bytes() == b'image archive'\n")
+            crane.chmod(0o755)
             capture = temp / "command.json"
             env = dict(os.environ, PATH=str(binary) + os.pathsep + os.environ["PATH"], CAPTURE=str(capture),
                        LAZYCAT_SOURCE_DIR=str(source), LAZYCAT_SOURCE_REVISION="a" * 40,
@@ -60,7 +63,10 @@ class AdapterTest(unittest.TestCase):
             self.assertEqual(args[-1], str(source))
             self.assertEqual(args[args.index("-f") + 1], "image/Dockerfile")
             self.assertIn("org.opencontainers.image.revision=" + "a" * 40, args)
-            self.assertIn("--push", args)
+            self.assertNotIn("--push", args)
+            self.assertTrue(args[args.index("--output") + 1].startswith("type=docker,dest="))
+            workflow = (ROOT / ".github/workflows/update.yml").read_text()
+            self.assertIn("enable-image-staging: true", workflow)
 
     def test_persistent_services_and_protected_login_integrations(self):
         manifest = document("lzc-manifest.yml")

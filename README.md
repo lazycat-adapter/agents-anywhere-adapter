@@ -8,6 +8,10 @@
 
 上游没有官方预构建镜像。GitHub Actions 先执行适配器校验，再由共享 `lazycat-action` 检出选定的上游提交，以 `image/Dockerfile` 和完整上游目录构建镜像。镜像临时推送到 `ttl.sh`，随后转存到懒猫永久仓库，写入 Manifest 后构建 LPK。
 
+`scripts/build_image.py` 先导出本地镜像归档，再用独立的 `crane push` 上传镜像层。构建限时 30 分钟；每次上传限时 10 分钟，最多尝试 3 次，重试复用同一份归档。每 15 秒输出当前阶段与耗时，上传失败时停止打包。工作流通过 `enable-image-staging` 安装固定版本的 `crane`。
+
+本适配器使用 `update.strategy: publish`，成功后直接提交打包状态并进入送审；共享工作流中的 `Create source update pull request` 只用于 `pull` 策略，会被跳过。
+
 本地打包使用 Manifest 已记录的永久镜像，与 Actions 共用 `lzc-build.yml`：
 
 ```sh
