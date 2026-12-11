@@ -6,9 +6,13 @@
 
 ## 构建与打包
 
-上游没有官方预构建镜像。GitHub Actions 先执行适配器校验，再由共享 `lazycat-action` 检出选定的上游提交，以 `image/Dockerfile` 和完整上游目录构建镜像。镜像临时推送到 `ttl.sh`，随后转存到懒猫永久仓库，写入 Manifest 后构建 LPK。
+上游没有官方预构建镜像。GitHub Actions 先执行适配器校验，再由共享 `lazycat-action` 检出选定的上游提交，以 `image/Dockerfile` 和完整上游目录构建镜像。镜像推送到 `ghcr.io/lazycat-adapter/agents-anywhere-adapter:{version}-{fingerprint}`，确认可匿名拉取后转存到懒猫永久仓库，写入 Manifest 后构建 LPK。
 
 `scripts/build_image.py` 先导出本地镜像归档，再用独立的 `crane push` 上传镜像层。构建限时 30 分钟；每次上传限时 10 分钟，最多尝试 3 次，重试复用同一份归档。每 15 秒输出当前阶段与耗时，上传失败时停止打包。工作流通过 `enable-image-staging` 安装固定版本的 `crane`。
+
+GHCR 登录使用 Actions 自动提供的 `GITHUB_TOKEN`，仅更新 job 获得 `packages: write` 权限，不需要额外配置长期 PAT。镜像带有适配器仓库链接、上游提交和构建指纹标签；重跑时只复用这三项元数据及目标平台均匹配的已有镜像，同名标签的元数据不符时拒绝覆盖。
+
+首次发布到 GHCR 后，包默认是私有的。若 `Verify anonymous GHCR pull` 提示无法匿名读取，打开 [GHCR 包设置](https://github.com/orgs/lazycat-adapter/packages/container/agents-anywhere-adapter/settings)，在 `Change package visibility` 中设为 `Public`。组织也需要允许此仓库创建容器包。随后在 main 重跑工作流，默认关闭 `force-rebuild`；已上传且元数据匹配的镜像可直接复用。匿名检查使用独立的空 Docker 凭据配置，避免 Runner 的登录状态掩盖懒猫无法读取的问题；检查失败时不会继续转存或送审。
 
 本适配器使用 `update.strategy: publish`，成功后直接提交打包状态并进入送审；共享工作流中的 `Create source update pull request` 只用于 `pull` 策略，会被跳过。
 

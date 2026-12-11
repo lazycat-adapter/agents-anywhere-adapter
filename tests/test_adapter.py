@@ -29,14 +29,17 @@ class AdapterTest(unittest.TestCase):
             self.assertTrue(manifest["services"][service]["image"].startswith("registry.lazycat.cloud/"))
         self.assertEqual(document("package.yml")["package"], "cloud.lazycat.app.agentsanywhere")
 
-    def test_tracks_supported_stable_major_and_valid_temporary_image(self):
+    def test_tracks_supported_stable_major_and_publishes_to_ghcr(self):
         action = document("lazycat-action.yml")
         tags = re.compile(action["source"]["select"]["tag_regex"])
         self.assertIsNotNone(tags.fullmatch("v2.2.0"))
         for tag in ("v3.0.0", "v2.3.0-beta.1", "v2.3.0-rc.1"):
             self.assertIsNone(tags.fullmatch(tag))
         image = action["build"]["prepare"]["output_image"].format(version="2.2.1", fingerprint="abcdef123456")
-        self.assertRegex(image, r"^ttl\.sh/[a-z0-9][a-z0-9._/-]*:24h$")
+        self.assertEqual(image, "ghcr.io/lazycat-adapter/agents-anywhere-adapter:2.2.1-abcdef123456")
+        update = document(".github/workflows/update.yml")["jobs"]["update"]
+        self.assertEqual(update["permissions"]["packages"], "write")
+        self.assertTrue(update["with"]["login-ghcr"])
 
     def test_prepare_uses_selected_upstream_context_and_adapter_dockerfile(self):
         action = document("lazycat-action.yml")
@@ -50,12 +53,14 @@ class AdapterTest(unittest.TestCase):
             docker.write_text("#!/usr/bin/env python3\nimport json,os,sys\nfrom pathlib import Path\nargs=sys.argv[1:]\nPath(os.environ['CAPTURE']).write_text(json.dumps(args))\nPath(args[args.index('--output')+1].split('dest=',1)[1]).write_bytes(b'image archive')\n")
             docker.chmod(0o755)
             crane = binary / "crane"
-            crane.write_text("#!/usr/bin/env python3\nimport sys\nfrom pathlib import Path\nassert sys.argv[1] == 'push'\nassert Path(sys.argv[2]).read_bytes() == b'image archive'\n")
+            crane.write_text("#!/usr/bin/env python3\nimport json,os,sys\nfrom pathlib import Path\nif sys.argv[1] == 'config': sys.exit(1)\nif sys.argv[1] == 'push': assert Path(sys.argv[2]).read_bytes() == b'image archive'\nif sys.argv[1] == 'digest': assert json.loads((Path(os.environ['DOCKER_CONFIG'])/'config.json').read_text()) == {}\n")
             crane.chmod(0o755)
             capture = temp / "command.json"
             env = dict(os.environ, PATH=str(binary) + os.pathsep + os.environ["PATH"], CAPTURE=str(capture),
                        LAZYCAT_SOURCE_DIR=str(source), LAZYCAT_SOURCE_REVISION="a" * 40,
-                       LAZYCAT_TARGET_PLATFORM="linux/amd64", LAZYCAT_OUTPUT_IMAGE="ttl.sh/agents-test:24h")
+                       LAZYCAT_TARGET_PLATFORM="linux/amd64",
+                       LAZYCAT_BUILD_FINGERPRINT="sha256:" + "b" * 64,
+                       LAZYCAT_OUTPUT_IMAGE="ghcr.io/lazycat-adapter/agents-anywhere-adapter:2.2.2-abcdef123456")
             env.pop("LAZYCAT_SOURCE_URL", None)
             subprocess.run(["sh", "-eu", "-c", action["build"]["prepare"]["command"]], cwd=ROOT, env=env, check=True)
             args = json.loads(capture.read_text())
@@ -63,6 +68,8 @@ class AdapterTest(unittest.TestCase):
             self.assertEqual(args[-1], str(source))
             self.assertEqual(args[args.index("-f") + 1], "image/Dockerfile")
             self.assertIn("org.opencontainers.image.revision=" + "a" * 40, args)
+            self.assertIn("org.opencontainers.image.source=https://github.com/lazycat-adapter/agents-anywhere-adapter", args)
+            self.assertIn("io.lazycat.build.fingerprint=sha256:" + "b" * 64, args)
             self.assertNotIn("--push", args)
             self.assertTrue(args[args.index("--output") + 1].startswith("type=docker,dest="))
             workflow = (ROOT / ".github/workflows/update.yml").read_text()

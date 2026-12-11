@@ -56,12 +56,17 @@ jobs:
           node --test tests/*.test.mjs
   update:
     needs: verify
+    permissions:
+      contents: write
+      pull-requests: write
+      packages: write
     uses: lazycat-adapter/lazycat-action/.github/workflows/lazycat.yml@v1
     with:
       config: lazycat-action.yml
       operation: auto
       toolchains: docker
       enable-image-staging: true
+      login-ghcr: true
       runner: ubuntu-24.04
       dry-run: ${{ github.event_name == 'push' || (github.event_name == 'schedule' && vars.LAZYCAT_AUTO_PUBLISH != 'true') || (github.event_name == 'workflow_dispatch' && inputs.dry-run) }}
       retry-rejected: ${{ github.event_name == 'workflow_dispatch' && inputs.retry-rejected || false }}

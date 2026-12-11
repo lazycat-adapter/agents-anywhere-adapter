@@ -2,7 +2,7 @@ build:
     prepare:
         command: python3 scripts/build_image.py
         mode: command
-        output_image: ttl.sh/cloner-cloud-lazycat-app-agentsanywhere-{version}-{fingerprint}:24h
+        output_image: ghcr.io/lazycat-adapter/agents-anywhere-adapter:{version}-{fingerprint}
     run_buildscript: false
     toolchains:
         - kind: docker

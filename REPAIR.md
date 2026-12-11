@@ -66,3 +66,11 @@ Cloner 流程为 `generate → test → repository`，随后由适配器接入�
 验证：8 项 Python 测试、3 项 Node 注入测试通过；真实 BuildKit 导出的小镜像通过 crane v0.20.6 成功上传到临时本地内存 registry。该检查验证归档格式与真实工具兼容性；外部 `ttl.sh` 的可用性仍需由新的正式运行确认。Cloner 初始验收采用嵌入镜像，导出的 Actions 配置则使用 ttl.sh 中转，两条路径不同。
 
 `Create source update pull request` 仅在 `update.strategy: pull` 时执行。本适配器使用 `publish`，正常流程会跳过该步骤，直接提交打包状态并进入送审。本次只修改适配器，无需发布新的 lazycat-action 或移动 v1 标签。
+
+## 改用 GHCR 承接源码镜像
+
+按用户确认，当前构建镜像改为 `ghcr.io/lazycat-adapter/agents-anywhere-adapter:{version}-{fingerprint}`，由共享工作流现有 `login-ghcr` 能力使用短期 GITHUB_TOKEN 登录。只有更新 job 增加 `packages: write`，懒猫最终运行镜像仍由官方转存生成。
+
+构建脚本保留限时、心跳和重试；新增适配器仓库、上游 revision、完整构建指纹标签。在重跑时，先读取已有标签的配置，只复用来源、revision、构建指纹及平台全部匹配的镜像；元数据冲突时拒绝覆盖。上传成功后，用空 Docker 配置实际检查匿名读取。GHCR 首次创建的包默认私有；检查失败会输出包设置链接，并在转存和送审前停止。将包设为 Public 后可以重跑并复用已上传镜像。
+
+验证覆盖 GHCR 登录与权限配置、上游源码上下文和标签、上传重试、上传超时、匿名凭据隔离、私有包阻断、已有镜像复用以及元数据冲突拒绝覆盖。11 项 Python 测试与 3 项 Node 注入测试通过；真实 BuildKit 导出的小镜像通过 crane v0.20.6 完成本地仓库上传、元数据复用检查及匿名读取检查。正式 GHCR 发布与匿名可用性需要在 Actions 中使用仓库 GITHUB_TOKEN 验证。
